@@ -28,8 +28,11 @@ export default function BrandAdsPage() {
   const [open, setOpen] = useState(false)
 
   const filtered = useMemo(() => {
+    if (!rows || rows.length === 0) return []
+    
     const q = search.toLowerCase().trim()
     return rows.filter((r) => {
+      if (!r) return false
       const matchesSearch =
         !q || r.name.toLowerCase().includes(q) || r.channel.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)
       const matchesFilter = filter === "all" ? true : r.status === filter
@@ -37,26 +40,40 @@ export default function BrandAdsPage() {
     })
   }, [rows, search, filter])
 
-  const kpis = [
-    { label: "Campaigns", value: rows.length },
-    { label: "Active", value: rows.filter((r) => r.status === "active").length },
-    { label: "Budget", value: `₹${rows.reduce((s, r) => s + (r.budget || 0), 0).toLocaleString()}` },
-  ]
+  const kpis = useMemo(() => {
+    if (!rows || rows.length === 0) {
+      return [
+        { label: "Campaigns", value: 0 },
+        { label: "Active", value: 0 },
+        { label: "Budget", value: "₹0" },
+      ]
+    }
+    
+    return [
+      { label: "Campaigns", value: rows.length },
+      { label: "Active", value: rows.filter((r) => r && r.status === "active").length },
+      { label: "Budget", value: `₹${rows.reduce((s, r) => s + (r?.budget || 0), 0).toLocaleString()}` },
+    ]
+  }, [rows])
 
   const onAdd = () => {
     setEditing({ id: "", name: "", channel: "", budget: 0, status: "draft" })
     setOpen(true)
   }
+  
   const onEdit = (r: Campaign) => {
+    if (!r) return
     setEditing({ ...r })
     setOpen(true)
   }
+  
   const onSave = () => {
     if (!editing) return
     const next = { ...editing }
     if (!next.id) next.id = `AD-${Math.floor(10 + Math.random() * 90)}`
     setRows((prev) => {
-      const idx = prev.findIndex((p) => p.id === next.id)
+      if (!prev) return [next]
+      const idx = prev.findIndex((p) => p && p.id === next.id)
       if (idx >= 0) {
         const copy = [...prev]
         copy[idx] = next
@@ -67,9 +84,23 @@ export default function BrandAdsPage() {
     setOpen(false)
     setEditing(null)
   }
-  const onDelete = (id: string) => setRows((prev) => prev.filter((p) => p.id !== id))
-  const onExport = () => downloadCsv("brand_ads.csv", arrayToCsv(rows))
+  
+  const onDelete = (id: string) => {
+    if (!id) return
+    setRows((prev) => {
+      if (!prev) return []
+      return prev.filter((p) => p && p.id !== id)
+    })
+  }
+  
+  const onExport = () => {
+    if (!rows || rows.length === 0) return
+    downloadCsv("brand_ads.csv", arrayToCsv(rows))
+  }
+  
   const onImport = (rowsCsv: Record<string, string>[]) => {
+    if (!rowsCsv || rowsCsv.length === 0) return
+    
     const mapped: Campaign[] = rowsCsv.map((r) => ({
       id: r.id || `AD-${Math.floor(10 + Math.random() * 90)}`,
       name: r.name || "",
@@ -77,7 +108,22 @@ export default function BrandAdsPage() {
       budget: Number(r.budget || 0),
       status: (r.status as Campaign["status"]) || "draft",
     }))
-    setRows((prev) => [...prev, ...mapped.filter((m) => !prev.some((p) => p.id === m.id))])
+    
+    setRows((prev) => {
+      if (!prev) return mapped
+      return [...prev, ...mapped.filter((m) => !prev.some((p) => p && p.id === m.id))]
+    })
+  }
+
+  // Ensure we have valid data before rendering
+  if (!rows || rows.length === 0) {
+    return (
+      <ModuleShell title="Ads Management" description="Create and manage brand ad campaigns" kpis={kpis}>
+        <div className="p-6 text-center text-muted-foreground">
+          No campaigns available. Click "Add Campaign" to get started.
+        </div>
+      </ModuleShell>
+    )
   }
 
   return (
@@ -110,41 +156,45 @@ export default function BrandAdsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell>{r.id}</TableCell>
-                <TableCell className="font-medium">{r.name}</TableCell>
-                <TableCell>{r.channel}</TableCell>
-                <TableCell className="text-right">₹{r.budget.toLocaleString()}</TableCell>
-                <TableCell>
-                  <Badge variant={r.status === "active" ? "default" : r.status === "paused" ? "secondary" : "outline"}>
-                    {r.status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <EllipsisVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => onEdit(r)}>Edit</DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600" onClick={() => onDelete(r.id)}>
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
-            {filtered.length === 0 ? (
+            {filtered && filtered.length > 0 ? (
+              filtered.map((r) => {
+                if (!r) return null
+                return (
+                  <TableRow key={r.id}>
+                    <TableCell>{r.id}</TableCell>
+                    <TableCell className="font-medium">{r.name}</TableCell>
+                    <TableCell>{r.channel}</TableCell>
+                    <TableCell className="text-right">₹{r.budget.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <Badge variant={r.status === "active" ? "default" : r.status === "paused" ? "secondary" : "outline"}>
+                        {r.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <EllipsisVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => onEdit(r)}>Edit</DropdownMenuItem>
+                          <DropdownMenuItem className="text-red-600" onClick={() => onDelete(r.id)}>
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
+            ) : (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground">
                   No results
                 </TableCell>
               </TableRow>
-            ) : null}
+            )}
           </TableBody>
         </Table>
       </div>

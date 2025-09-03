@@ -1255,3 +1255,167 @@ export const markAllNotificationsAsRead = async () => {
   await new Promise((resolve) => setTimeout(resolve, 500))
   return { success: true }
 }
+
+// Staff Assessment API functions
+export const getStaffAssessments = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 800))
+  return {
+    success: true,
+    data: [
+      {
+        id: "ASS001",
+        staffId: "STAFF001",
+        staffName: "Priya Mehta",
+        assessmentType: "Performance Review",
+        assessmentDate: "2024-01-15",
+        score: 85,
+        maxScore: 100,
+        status: "Completed",
+        evaluator: "Dr. Ramesh Kumar",
+        comments: "Excellent performance in classroom management and student engagement",
+        areas: ["Communication", "Leadership", "Innovation"],
+        recommendations: ["Continue mentoring junior staff", "Lead professional development sessions"],
+      },
+      {
+        id: "ASS002",
+        staffId: "STAFF002",
+        staffName: "Rajesh Singh",
+        assessmentType: "Skills Assessment",
+        assessmentDate: "2024-01-14",
+        score: 78,
+        maxScore: 100,
+        status: "Completed",
+        evaluator: "Dr. Ramesh Kumar",
+        comments: "Good technical skills, needs improvement in student interaction",
+        areas: ["Technical Skills", "Student Engagement", "Communication"],
+        recommendations: ["Attend communication workshops", "Practice active listening"],
+      },
+      {
+        id: "ASS003",
+        staffId: "STAFF003",
+        staffName: "Anita Desai",
+        assessmentType: "Annual Review",
+        assessmentDate: "2024-01-13",
+        score: 92,
+        maxScore: 100,
+        status: "Completed",
+        evaluator: "Dr. Ramesh Kumar",
+        comments: "Outstanding performance across all areas, exemplary leadership",
+        areas: ["Leadership", "Innovation", "Student Success", "Team Collaboration"],
+        recommendations: ["Consider promotion opportunities", "Share best practices with team"],
+      },
+    ],
+  }
+}
+
+export const getStaffAssessmentById = async (id: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  const assessments = [
+    {
+      id: "ASS001",
+      staffId: "STAFF001",
+      staffName: "Priya Mehta",
+      assessmentType: "Performance Review",
+      assessmentDate: "2024-01-15",
+      score: 85,
+      maxScore: 100,
+      status: "Completed",
+      evaluator: "Dr. Ramesh Kumar",
+      comments: "Excellent performance in classroom management and student engagement",
+      areas: ["Communication", "Leadership", "Innovation"],
+      recommendations: ["Continue mentoring junior staff", "Lead professional development sessions"],
+      detailedScores: {
+        communication: 90,
+        leadership: 85,
+        innovation: 80,
+        teamwork: 85,
+        problemSolving: 85,
+      },
+      previousAssessments: [
+        {
+          date: "2023-07-15",
+          score: 82,
+          type: "Mid-Year Review",
+        },
+        {
+          date: "2023-01-15",
+          score: 78,
+          type: "Annual Review",
+        },
+      ],
+    },
+    {
+      id: "ASS002",
+      staffId: "STAFF002",
+      staffName: "Rajesh Singh",
+      assessmentType: "Skills Assessment",
+      assessmentDate: "2024-01-14",
+      score: 78,
+      maxScore: 100,
+      status: "Completed",
+      evaluator: "Dr. Ramesh Kumar",
+      comments: "Good technical skills, needs improvement in student interaction",
+      areas: ["Technical Skills", "Student Engagement", "Communication"],
+      recommendations: ["Attend communication workshops", "Practice active listening"],
+      detailedScores: {
+        technicalSkills: 85,
+        studentEngagement: 70,
+        communication: 75,
+        lessonPlanning: 80,
+        assessmentDesign: 78,
+      },
+      previousAssessments: [
+        {
+          date: "2023-07-14",
+          score: 75,
+          type: "Mid-Year Review",
+        },
+        {
+          date: "2023-01-14",
+          score: 72,
+          type: "Annual Review",
+        },
+      ],
+    },
+    {
+      id: "ASS003",
+      staffId: "STAFF003",
+      staffName: "Anita Desai",
+      assessmentType: "Annual Review",
+      assessmentDate: "2024-01-13",
+      score: 92,
+      maxScore: 100,
+      status: "Completed",
+      evaluator: "Dr. Ramesh Kumar",
+      comments: "Outstanding performance across all areas, exemplary leadership",
+      areas: ["Leadership", "Innovation", "Student Success", "Team Collaboration"],
+      recommendations: ["Consider promotion opportunities", "Share best practices with team"],
+      detailedScores: {
+        leadership: 95,
+        innovation: 90,
+        studentSuccess: 95,
+        teamCollaboration: 90,
+        professionalDevelopment: 90,
+      },
+      previousAssessments: [
+        {
+          date: "2023-07-13",
+          score: 89,
+          type: "Mid-Year Review",
+        },
+        {
+          date: "2023-01-13",
+          score: 87,
+          type: "Annual Review",
+        },
+      ],
+    },
+  ]
+  
+  const assessment = assessments.find(a => a.id === id)
+  if (!assessment) {
+    return { success: false, error: "Assessment not found" }
+  }
+  
+  return { success: true, data: assessment }
+}

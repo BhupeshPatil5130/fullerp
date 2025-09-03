@@ -75,16 +75,21 @@ export function ModuleToolbar(props: ModuleToolbarProps) {
               {filters.map((f) => (
                 <div key={f.key} className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-muted-foreground" />
-                  <Select onValueChange={(v) => f.onChange?.(v)} defaultValue={f.options[0]?.value}>
+                  <Select 
+                    onValueChange={(v) => f.onChange?.(v)} 
+                    defaultValue={f.options && f.options.length > 0 ? f.options[0]?.value : undefined}
+                  >
                     <SelectTrigger className="h-9 w-[160px]">
                       <SelectValue placeholder={f.label} />
                     </SelectTrigger>
                     <SelectContent>
-                      {f.options.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
+                      {f.options && f.options.length > 0 ? (
+                        f.options.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))
+                      ) : null}
                     </SelectContent>
                   </Select>
                 </div>

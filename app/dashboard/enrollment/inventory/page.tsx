@@ -786,5 +786,297 @@ export default function InventoryPage() {
                   <p>{selectedItem.quantity}</p>
                 </div>
                 <div>
-                  <h3 className="text\
-\
+                  <h3 className="text-sm font-medium text-gray-500">Price</h3>
+                  <p>{selectedItem.price}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Supplier</h3>
+                  <p>{selectedItem.supplier}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Last Updated</h3>
+                  <p>{selectedItem.lastUpdated}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Status</h3>
+                  <p>{selectedItem.status}</p>
+                </div>
+                <div className="col-span-2">
+                  <h3 className="text-sm font-medium text-gray-500">Description</h3>
+                  <p>{selectedItem.description}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Item Dialog */}
+      <Dialog open={isEditItemDialogOpen} onOpenChange={setIsEditItemDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Edit Inventory Item</DialogTitle>
+            <DialogDescription>Update the details of the inventory item. Click save when you're done.</DialogDescription>
+          </DialogHeader>
+          {selectedItem && (
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-item-name">Item Name</Label>
+                  <Input
+                    id="edit-item-name"
+                    value={selectedItem.name}
+                    onChange={(e) => setSelectedItem({ ...selectedItem, name: e.target.value })}
+                    placeholder="Enter item name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-item-category">Category</Label>
+                  <Select onValueChange={(value) => setSelectedItem({ ...selectedItem, category: value })}>
+                    <SelectTrigger id="edit-item-category">
+                      <SelectValue placeholder={selectedItem.category} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categoryOptions.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-item-quantity">Quantity</Label>
+                  <Input
+                    id="edit-item-quantity"
+                    type="number"
+                    value={selectedItem.quantity}
+                    onChange={(e) => setSelectedItem({ ...selectedItem, quantity: e.target.value })}
+                    placeholder="Enter quantity"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-item-price">Price (₹)</Label>
+                  <Input
+                    id="edit-item-price"
+                    value={selectedItem.price}
+                    onChange={(e) => setSelectedItem({ ...selectedItem, price: e.target.value })}
+                    placeholder="Enter price"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-item-supplier">Supplier</Label>
+                <Select onValueChange={(value) => setSelectedItem({ ...selectedItem, supplier: value })}>
+                  <SelectTrigger id="edit-item-supplier">
+                    <SelectValue placeholder={selectedItem.supplier} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {supplierOptions.map((supplier) => (
+                      <SelectItem key={supplier} value={supplier}>
+                        {supplier}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-item-description">Description</Label>
+                <Textarea
+                  id="edit-item-description"
+                  value={selectedItem.description}
+                  onChange={(e) => setSelectedItem({ ...selectedItem, description: e.target.value })}
+                  placeholder="Enter item description"
+                  rows={3}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditItemDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleEditItem}>Update Item</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Item Dialog */}
+      <Dialog open={isDeleteItemDialogOpen} onOpenChange={setIsDeleteItemDialogOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Delete Inventory Item</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{selectedItem?.name}"? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDeleteItemDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteItem}>
+              Delete Item
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* View PO Dialog */}
+      <Dialog open={isViewPODialogOpen} onOpenChange={setIsViewPODialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Purchase Order Details</DialogTitle>
+            <DialogDescription>Detailed information about the purchase order.</DialogDescription>
+          </DialogHeader>
+          {selectedPO && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">PO ID</h3>
+                  <p>{selectedPO.id}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Supplier</h3>
+                  <p>{selectedPO.supplier}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Items</h3>
+                  <p>{selectedPO.items}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Quantity</h3>
+                  <p>{selectedPO.quantity}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Total Amount</h3>
+                  <p>{selectedPO.totalAmount}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Order Date</h3>
+                  <p>{selectedPO.orderDate}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Expected Delivery</h3>
+                  <p>{selectedPO.expectedDelivery}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Status</h3>
+                  <p>{selectedPO.status}</p>
+                </div>
+                <div className="col-span-2">
+                  <h3 className="text-sm font-medium text-gray-500">Notes</h3>
+                  <p>{selectedPO.notes}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit PO Dialog */}
+      <Dialog open={isEditPODialogOpen} onOpenChange={setIsEditPODialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Edit Purchase Order</DialogTitle>
+            <DialogDescription>Update the details of the purchase order. Click save when you're done.</DialogDescription>
+          </DialogHeader>
+          {selectedPO && (
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-po-supplier">Supplier</Label>
+                <Select onValueChange={(value) => setSelectedPO({ ...selectedPO, supplier: value })}>
+                  <SelectTrigger id="edit-po-supplier">
+                    <SelectValue placeholder={selectedPO.supplier} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {supplierOptions.map((supplier) => (
+                      <SelectItem key={supplier} value={supplier}>
+                        {supplier}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-po-items">Items</Label>
+                <Input
+                  id="edit-po-items"
+                  value={selectedPO.items}
+                  onChange={(e) => setSelectedPO({ ...selectedPO, items: e.target.value })}
+                  placeholder="Enter items"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-po-quantity">Quantity</Label>
+                  <Input
+                    id="edit-po-quantity"
+                    value={selectedPO.quantity}
+                    onChange={(e) => setSelectedPO({ ...selectedPO, quantity: e.target.value })}
+                    placeholder="Enter quantity"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-po-total-amount">Total Amount (₹)</Label>
+                  <Input
+                    id="edit-po-total-amount"
+                    value={selectedPO.totalAmount}
+                    onChange={(e) => setSelectedPO({ ...selectedPO, totalAmount: e.target.value })}
+                    placeholder="Enter total amount"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-po-expected-delivery">Expected Delivery</Label>
+                <Input
+                  id="edit-po-expected-delivery"
+                  type="date"
+                  value={selectedPO.expectedDelivery}
+                  onChange={(e) => setSelectedPO({ ...selectedPO, expectedDelivery: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-po-notes">Notes</Label>
+                <Textarea
+                  id="edit-po-notes"
+                  value={selectedPO.notes}
+                  onChange={(e) => setSelectedPO({ ...selectedPO, notes: e.target.value })}
+                  placeholder="Enter notes"
+                  rows={3}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditPODialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleEditPO}>Update PO</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete PO Dialog */}
+      <Dialog open={isDeletePODialogOpen} onOpenChange={setIsDeletePODialogOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Delete Purchase Order</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete PO "{selectedPO?.id}"? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDeletePODialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeletePO}>
+              Delete PO
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
